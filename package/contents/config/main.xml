@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+
+    <group name="General">
+        <entry name="serverUrl" type="String">
+            <label>Address of the tempreader server.</label>
+            <default>http://raspberrypi:8000</default>
+        </entry>
+        <entry name="sensor" type="String">
+            <label>Sensor ID, the session sensor or the first sensor if empty.</label>
+            <default></default>
+        </entry>
+        <entry name="pollInterval" type="Int">
+            <label>Update interval in seconds.</label>
+            <default>2</default>
+            <min>1</min>
+            <max>60</max>
+        </entry>
+        <entry name="widgetLabel" type="String">
+            <label>Label shown above the temperature.</label>
+            <default></default>
+        </entry>
+        <entry name="mode" type="String">
+            <label>"session" follows the server session, "local" alerts on a local threshold using only the v1 API.</label>
+            <default>session</default>
+        </entry>
+        <entry name="localThreshold" type="Double">
+            <label>Temperature threshold of the local mode.</label>
+            <default>45</default>
+            <min>-55</min>
+            <max>125</max>
+        </entry>
+        <entry name="notificationsEnabled" type="Bool">
+            <label>Whether desktop notifications are shown.</label>
+            <default>true</default>
+        </entry>
+        <entry name="soundEnabled" type="Bool">
+            <label>Whether a sound is played on alerts.</label>
+            <default>true</default>
+        </entry>
+        <entry name="soundUrl" type="String">
+            <label>Path to a custom WAV file.</label>
+            <default></default>
+        </entry>
+        <entry name="soundLoops" type="Int">
+            <label>How many times the sound is played.</label>
+            <default>1</default>
+            <min>1</min>
+            <max>100</max>
+        </entry>
+    </group>
+</kcfg>

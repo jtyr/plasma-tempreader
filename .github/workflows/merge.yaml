@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Calculate version and push tag
+        id: tag
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
+        with:
+          github_token: ${{ github.token }}
+          default_bump: false
+
+      - name: Build the package
+        id: build
+        if: steps.tag.outputs.new_tag != ''
+        uses: ./.github/actions/build-plasmoid
+        with:
+          version: ${{ steps.tag.outputs.new_tag }}
+
+      - name: Create release
+        if: steps.tag.outputs.new_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.new_tag }}
+          FILE: ${{ steps.build.outputs.file }}
+        run: gh release create "$TAG" "$FILE" --title "$TAG" --generate-notes

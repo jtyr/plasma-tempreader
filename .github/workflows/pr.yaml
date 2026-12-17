@@ -1,0 +1,73 @@
+name: PR
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prTitle:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: sgerrand/setup-bats-action@e2ab5be0245609d7398a6472e46f7df7896536bb # v1.0.3
+
+      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+        env:
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+          # The bats hook uses the pretty formatter, which needs a terminal.
+          TERM: dumb
+        with:
+          extra_args: --from-ref origin/${{ github.base_ref }} --to-ref HEAD
+
+  # The QML modules of Plasma 6 are taken from Arch Linux, which has the
+  # latest KDE Frameworks and Plasma.
+  qmllint:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the QML modules
+        run: pacman --sync --refresh --noconfirm --needed qt6-declarative qt6-multimedia libplasma kirigami knotifications kcmutils
+
+      - name: Lint QML files
+        run: /usr/lib/qt6/bin/qmllint package/contents/ui/*.qml package/contents/config/*.qml
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the package
+        uses: ./.github/actions/build-plasmoid
+        with:
+          version: 0.0.0-pr.${{ github.event.pull_request.number }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plasmoid
+          path: dist/*.plasmoid
+          if-no-files-found: error
