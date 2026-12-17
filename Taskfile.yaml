@@ -1,0 +1,54 @@
+version: "3"
+
+vars:
+  QMLLINT: /usr/lib/qt6/bin/qmllint
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo '0.0.0'
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds:
+      - task --list
+
+  lint:
+    desc: Lint the QML files (Qt 6 qmllint)
+    cmds:
+      - "{{.QMLLINT}} package/contents/ui/*.qml package/contents/config/*.qml"
+
+  test:
+    desc: Run the Bats tests of the build script
+    cmds:
+      - bats .github/actions/build-plasmoid/tests
+
+  pre-commit:
+    desc: Run all pre-commit hooks on all files
+    cmds:
+      - pre-commit run --all-files
+
+  build:
+    desc: Build the .plasmoid archive into dist/
+    cmds:
+      - VERSION=0.0.0-dev .github/actions/build-plasmoid/scripts/build-plasmoid.sh
+
+  install:
+    desc: Install or upgrade the widget for the current user
+    cmds:
+      - >-
+        kpackagetool6 --type Plasma/Applet --upgrade package ||
+        kpackagetool6 --type Plasma/Applet --install package
+
+  uninstall:
+    desc: Remove the widget of the current user
+    cmds:
+      - kpackagetool6 --type Plasma/Applet --remove cz.tyr.plasma.tempreader
+
+  run:
+    desc: Run the widget in plasmoidviewer (FORM_FACTOR=planar|horizontal|vertical)
+    cmds:
+      - plasmoidviewer --applet package --formfactor {{.FORM_FACTOR | default "horizontal"}}
+
+  clean:
+    desc: Remove the build artifacts
+    cmds:
+      - rm --recursive --force dist
