@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "jiri.tyr@gmail.com",
+                "Name": "Jiri Tyr"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Temperature and profile progress from a tempreader server",
+        "Icon": "/icons/tempreader.svg",
+        "Id": "cz.tyr.plasma.tempreader",
+        "License": "MIT",
+        "Name": "Temp Reader",
+        "Version": "0.0.0",
+        "Website": "https://github.com/jtyr/plasma-tempreader"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

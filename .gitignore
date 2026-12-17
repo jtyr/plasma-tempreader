@@ -1,3 +1,1 @@
-build/*
-!build/.keep
-CMakeCache.txt
+/dist/
